@@ -31,8 +31,8 @@ extra:
     - small: View
       strong: Resume
       url: resume/
-    - small: Download
-      strong: PDF
+    - title: Download resume as PDF
+      icon: images/pdf-icon.svg
       url: pdf/resume.pdf
       download: true
 

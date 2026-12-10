@@ -1,19 +1,14 @@
 /* Resume page details on top of the minimal theme. */
 .resume-title { font-size:16px; color:#727272; margin:-12px 0 6px; }
 .resume-title strong { color:#727272; font-weight:400; }
-.resume-contact { font-size:13px; margin-bottom:16px; }
+.resume-contact { font-size:13px; line-height:1.7; margin-bottom:16px; }
 .resume-dates { float:right; font-size:13px; font-weight:400; color:#727272; margin-left:12px; }
 section h2 { font-size:20px; margin:28px 0 12px; padding-bottom:6px; border-bottom:1px solid #e5e5e5; }
 section h3 { font-size:15px; color:#222; margin:18px 0 4px; }
 section h3 + p { font-size:13px; color:#727272; margin-bottom:8px; }
 section li { margin-bottom:4px; }
-.pdf-download-btn {
-  display:inline-block; padding:6px 16px; background:#39c; color:#fff !important;
-  border-radius:4px; font-size:13px; margin-bottom:8px;
-}
-.pdf-download-btn:hover { background:#069; }
 
 @media print {
-  header, footer, .pdf-download-btn { display:none !important; }
+  header, footer { display:none !important; }
   section { width:auto; float:none; border:0; }
 }
