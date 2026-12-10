@@ -1,5 +1,5 @@
 site_name: Titash's Git Pasta
-site_description: Senior Cloud Data Engineer
+site_description: Senior Data Platform Engineer (Backend & DataOps), Stockholm
 site_url: https://titash.github.io/
 repo_url: https://github.com/titash/titash.github.io
 repo_name: titash/titash.github.io
@@ -11,30 +11,34 @@ nav:
     - blog/hello-world.md
 
 theme:
-  name: simple-blog
-  theme_style: light
-  site_name_style: bold
-  title_style: bold
-  sidebar: true
-  navigation_depth: 2
-  highlightjs: true
-  colors:
-    text: "#222222"
-    title: "#222222"
-    primary: "#3399cc"
-    background: "#ffffff"
-  components:
-    site_name: true
-    title: false
-    menu: true
-    preview: true
-    footer: false
+  name: null
+  custom_dir: theme
+
+extra:
+  author: Titash Roy Choudhury
+  links:
+    - name: Blog
+      url: blog/hello-world/
+    - name: GitHub
+      url: https://github.com/titash
+    - name: titash@live.in
+      url: mailto:titash@live.in
+  buttons:
+    - small: Read
+      strong: About
+      url: ./
+    - small: View
+      strong: Resume
+      url: resume/
+    - small: Download
+      strong: PDF
+      url: pdf/resume.pdf
+      download: true
 
 hooks:
   - hooks/resume_hook.py
 
 extra_css:
-  - https://fonts.googleapis.com/css?family=Noto+Sans:400,400italic,700italic,700
   - stylesheets/resume.css
 
 markdown_extensions:
