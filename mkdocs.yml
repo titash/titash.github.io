@@ -16,6 +16,7 @@ theme:
 
 extra:
   author: Titash Roy Choudhury
+  tagline: Senior Data Platform Engineer (Backend & DataOps)
   links:
     - name: Blog
       url: blog/hello-world/
