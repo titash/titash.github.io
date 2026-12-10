@@ -251,8 +251,6 @@ def generate_markdown(data):
     L = [
         f"# {p['name']}",
         "",
-        "## Summary",
-        "",
         data["summary"],
         "",
         "## Skills",
