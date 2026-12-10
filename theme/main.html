@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if page and page.title and not page.is_homepage %}{{ page.title }} · {% endif %}{{ config.site_name }}</title>
+    {% if config.site_description %}<meta name="description" content="{{ config.site_description }}">{% endif %}
+    {% if page and page.canonical_url %}<link rel="canonical" href="{{ page.canonical_url }}">{% endif %}
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Noto+Sans:400,400italic,700,700italic">
+    <link rel="stylesheet" href="{{ 'css/minimal.css' | url }}">
+    {% for path in config.extra_css %}<link rel="stylesheet" href="{{ path | url }}">
+    {% endfor %}
+  </head>
+  <body>
+    <div class="wrapper">
+      <header>
+        {% if config.extra.photo %}
+        <a href="{{ nav.homepage.url | url }}"><img class="photo" src="{{ config.extra.photo | url }}" alt="{{ config.extra.author }}"></a>
+        {% endif %}
+        <h1><a href="{{ nav.homepage.url | url }}">{{ config.extra.author }}</a></h1>
+        <p>{{ config.site_description }}</p>
+        {% if config.extra.links %}
+        <p class="view">
+          {% for link in config.extra.links %}<a href="{{ link.url | url }}">{{ link.name }}</a>{% if not loop.last %} · {% endif %}{% endfor %}
+        </p>
+        {% endif %}
+        <ul>
+          {% for item in config.extra.buttons %}
+          <li><a href="{{ item.url | url }}"{% if item.download %} download{% endif %}>{{ item.small }} <strong>{{ item.strong }}</strong></a></li>
+          {% endfor %}
+        </ul>
+      </header>
+      <section>
+        {{ page.content }}
+      </section>
+      <footer>
+        <p><small>Theme derived from <a href="https://github.com/orderedlist/minimal">minimal</a> by <a href="https://github.com/orderedlist">orderedlist</a> (CC BY-SA 3.0).</small></p>
+      </footer>
+    </div>
+  </body>
+</html>

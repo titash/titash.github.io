@@ -55,7 +55,7 @@ bash scripts/serve.sh
    uv run python scripts/generate_resume.py
    ```
 
-   This produces both `docs/resume.md` and `docs/pdf/resume.pdf` in one step.
+   This produces both `docs/resume.md` and `docs/pdf/resume.pdf` in one step. The PDF uses Noto Sans (`sudo apt-get install fonts-noto-core`), the same font as the website.
 
 3. Preview locally with `bash scripts/serve.sh`.
 

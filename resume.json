@@ -1,23 +1,74 @@
 {
   "personal": {
     "name": "Titash Roy Choudhury",
-    "title": "Senior Cloud Data Engineer",
+    "title": "Senior Data Platform Engineer (Backend & DataOps)",
     "company": "SEB",
     "location": "170 76, Solna, Sweden",
     "email": "titash@live.in",
     "phone": "+46 70-739 37 85",
-    "skype": "live:titash"
+    "website": "https://titash.github.io",
+    "github": "https://github.com/titash"
   },
-  "summary": "Enterprise Data Platform Engineer with 10+ years building scalable, compliant data solutions for E-gaming, Finance & Insurance sectors. Specialized in designing data warehouses, implementing ETL/ELT pipelines, and establishing data governance frameworks on-premises and cloud.",
+  "summary": "Senior data platform engineer with 10+ years building the backend of data systems for banking, insurance and gaming: databases and warehouses (BigQuery, SQL Server, Oracle, PostgreSQL), cloud object storage, high-volume ingestion pipelines, and the infrastructure and automated checks that keep them reliable. At SEB I manage GCP data infrastructure as code with Terraform, guard 200+ datasets with automated data quality validation, and built the BigQuery backup and recovery process (RTO under 4 hours). Known for reliability, cost efficiency and compliance (GDPR, Solvency II).",
   "skills": {
-    "dataEngineering": ["ETL/ELT Design Patterns", "Data Integration", "Pipeline Orchestration", "Schema Design"],
-    "cloudPlatforms": ["BigQuery", "Dataform", "dbt", "Google Cloud Platform", "Pub/Sub", "Cloud Run"],
-    "programming": ["Python", "SQL", "Shell/Bash", "Git", "Pandas", "SQLAlchemy"],
-    "infrastructure": ["Terraform", "Docker", "Vagrant", "CI/CD", "Infrastructure as Code"],
-    "dataModeling": ["Inmon", "Kimball", "Atomic Models", "Data Vault"],
-    "governance": ["Data Quality Frameworks", "Master Data Management", "GDPR", "Data Masking"],
-    "businessIntelligence": ["Power BI", "SSRS", "Dashboarding", "Self-Service Analytics"],
-    "methodologies": ["SaFe Agile", "Scrum", "Kanban", "Test-Driven Development"]
+    "databasesAndWarehousing": [
+      "BigQuery",
+      "SQL Server",
+      "Oracle",
+      "PostgreSQL",
+      "Schema Design",
+      "Partitioning & Clustering",
+      "Query Optimization"
+    ],
+    "storageAndMessaging": [
+      "Google Cloud Storage",
+      "Data Lake",
+      "Pub/Sub"
+    ],
+    "reliabilityAndQuality": [
+      "Backup & Recovery (RTO/RPO)",
+      "Great Expectations",
+      "dbt Tests",
+      "Data Validation Frameworks",
+      "Test-Driven Development"
+    ],
+    "infrastructureAndDevOps": [
+      "Terraform",
+      "Infrastructure as Code",
+      "Docker",
+      "CI/CD",
+      "Cloud Run",
+      "Google Cloud Platform"
+    ],
+    "programming": [
+      "Python",
+      "SQL",
+      "C#",
+      "Shell/Bash",
+      "Flask (REST APIs)",
+      "Pandas",
+      "SQLAlchemy",
+      "Git"
+    ],
+    "pipelinesAndModeling": [
+      "ETL/ELT",
+      "dbt",
+      "Dataform",
+      "SSIS",
+      "Kimball",
+      "Inmon",
+      "Data Vault",
+      "IBM Insurance Data Models"
+    ],
+    "governance": [
+      "GDPR",
+      "Data Masking",
+      "Master Data Management"
+    ],
+    "businessIntelligence": [
+      "Power BI",
+      "SSRS"
+    ]
   },
   "experience": [
     {
@@ -26,15 +77,15 @@
       "location": "Stockholm, Sweden",
       "startDate": "2022-07",
       "endDate": "present",
-      "description": "Leading data engineering efforts for Cloud Data Platform used across analytics and regulatory reporting functions.",
+      "description": "Data platform engineer on SEB's Cloud Data Platform (GCP), which serves analytics and regulatory reporting.",
       "highlights": [
-        "Provisioned enterprise-grade GCP infrastructure using Terraform; reduced provisioning time from weeks to days",
-        "Designed and implemented Great Expectations validation framework ensuring 99.9% data accuracy across 200+ datasets",
-        "Authored XML parsers in Python for complex nested data; automated ingestion from 15+ legacy systems",
-        "Scripted macros and unit tests in dbt enabling consistent business logic across 50+ analytical models",
-        "Engineered BigQuery backup solution with automated extraction to Google Cloud Storage; RTO under 4 hours",
-        "Mentored team on data quality standards; reviewed 100+ code contributions improving code quality by 40%",
-        "Reduced BigQuery query costs by 35% through intelligent partitioning and clustering strategies"
+        "Provisioned GCP data platform infrastructure as code with Terraform; cut environment provisioning from weeks to days",
+        "Built BigQuery backup and recovery: automated exports to Google Cloud Storage with recovery time (RTO) under 4 hours",
+        "Designed and implemented a Great Expectations validation framework covering 200+ datasets at 99.9% data accuracy",
+        "Wrote Python XML parsers for complex nested data; automated ingestion from 15+ legacy systems",
+        "Reduced BigQuery query costs by 35% through partitioning and clustering",
+        "Built dbt macros and unit tests that keep business logic consistent across 50+ analytical models",
+        "Mentored the team on data quality standards and reviewed 100+ code contributions"
       ]
     },
     {
@@ -45,12 +96,12 @@
       "endDate": "2022-06",
       "description": "Developed enterprise data warehouse supporting regulatory reporting (Solvency II) and business analytics.",
       "highlights": [
-        "Implemented IBM Atomic Data Model for insurance; designed 80+ fact and dimension tables",
-        "Built 25+ SSIS packages for daily data ingestion from Oracle, SQL Server, and APIs; processed 100M+ records daily",
-        "Created C# and SQL-based validation rules; detected and prevented 15,000+ data quality issues annually",
-        "Designed GDPR-compliant architecture with data masking for PII across Data Lake serving 100+ users",
-        "Evaluated BigQuery solution resulting in 40% infrastructure cost reduction",
-        "Educated 50+ Finance users on Self-Service BI; reduced report turnaround from 3 days to 2 hours"
+        "Built 25+ SSIS ingestion pipelines from Oracle, SQL Server and APIs, processing 100M+ records daily",
+        "Wrote C# and SQL validation rules that catch 15,000+ data quality issues a year before they reach reports",
+        "Designed a GDPR-compliant Data Lake with PII masking, serving 100+ users",
+        "Evaluated a move to BigQuery, projecting a 40% infrastructure cost reduction",
+        "Implemented the IBM Atomic Data Model for insurance; designed 80+ fact and dimension tables",
+        "Trained 50+ Finance users on self-service BI; cut report turnaround from 3 days to 2 hours"
       ]
     },
     {
@@ -61,11 +112,11 @@
       "endDate": "2020-06",
       "description": "Consultant specializing in data quality and master data management across enterprise clients.",
       "highlights": [
-        "Deployed Ataccama One IDE for clients; trained 100+ users across 5 organizations",
-        "Architected Google API integration for address validation; improved data quality metrics by 25%",
-        "Implemented SQL Server data masking solution enabling selective PII access control",
-        "Prototyped fuzzy matching algorithm in Python; deployed as REST API using Flask with sub-200ms response time",
-        "Delivered 8 proof-of-concepts with 5 converting to enterprise contracts"
+        "Built a fuzzy matching service in Python and shipped it as a Flask REST API with sub-200ms response time",
+        "Integrated the Google API for address validation; improved data quality metrics by 25%",
+        "Implemented SQL Server data masking for selective PII access control",
+        "Delivered 8 proofs of concept, 5 of which became enterprise contracts",
+        "Deployed Ataccama One for clients and trained 100+ users across 5 organizations"
       ]
     },
     {
@@ -76,11 +127,11 @@
       "endDate": "2019-11",
       "description": "Led ETL implementation for enterprise data warehouse supporting insurance operations and regulatory reporting.",
       "highlights": [
-        "Led SSIS-based EDW implementation using IBM Insurance Information Warehouse model; served 30+ operational reports",
-        "Designed pipelines consuming data from 6+ sources (SQL Server, Oracle, Postgres, APIs); implemented GDPR compliance controls",
-        "Architected data models supporting Solvency II and Asset Under Management regulatory submissions",
-        "Designed Power BI dashboards for AUM analysis, asset performance, and ESG metrics used by 100+ stakeholders",
-        "Created optimized datasets for Customer E-life Web Portal; supported 500K+ daily transactions with 99.99% availability"
+        "Designed pipelines ingesting from 6+ sources (SQL Server, Oracle, PostgreSQL, APIs) with GDPR compliance controls",
+        "Built optimized datasets behind the customer e-life web portal, supporting 500K+ daily transactions at 99.99% availability",
+        "Led the SSIS-based EDW implementation on the IBM Insurance Information Warehouse model, serving 30+ operational reports",
+        "Designed data models for Solvency II and Assets Under Management regulatory submissions",
+        "Built Power BI dashboards for AUM, asset performance and ESG metrics used by 100+ stakeholders"
       ]
     },
     {
@@ -104,16 +155,34 @@
       "endDate": "2016-03",
       "description": "End-to-end Data Warehouse owner for Ladbrokes UK gaming operations across SQL Server and Oracle BI platforms.",
       "highlights": [
-        "Owned enterprise DWH serving 50+ BI dashboards and 200+ users",
-        "Designed data models for player behavior analysis, revenue forecasting, and compliance reporting",
-        "Optimized queries and ETL processes; improved report generation from 45 minutes to 5 minutes"
+        "Optimized queries and ETL processes; cut report generation from 45 minutes to 5 minutes",
+        "Owned the enterprise DWH serving 50+ BI dashboards and 200+ users",
+        "Designed data models for player behavior analysis, revenue forecasting and compliance reporting"
       ]
     }
   ],
   "projects": [
     {
+      "name": "Resume-as-code site",
+      "technologies": [
+        "Python",
+        "MkDocs",
+        "GitHub Actions",
+        "ReportLab"
+      ],
+      "description": "This site: the resume is a single JSON source rendered to web and PDF and deployed by CI.",
+      "url": "https://github.com/titash/titash.github.io",
+      "highlights": [
+        "resume.json is the single source of truth; a Python generator renders the web page and the PDF",
+        "GitHub Actions pipeline regenerates the resume and deploys to GitHub Pages on every push to main"
+      ]
+    },
+    {
       "name": "Mock Data API",
-      "technologies": ["Python", "Flask"],
+      "technologies": [
+        "Python",
+        "Flask"
+      ],
       "description": "Scalable mock data generation API for testing and development environments.",
       "url": "https://github.com/titash01/python_api",
       "highlights": [
