@@ -272,6 +272,20 @@ footer {
 
 /* ── Additions for this site ── */
 header h1 a { color:#222; }
+
+/* Wider left column so the name and job title each fit on one line. */
+header { width:340px; }
+header ul { width:340px; }
+header li { width:113px; }
+header ul li + li + li { width:112px; }
+section { width:470px; }
+header h1 { font-size:26px; white-space:nowrap; }
+header p.tagline { white-space:nowrap; font-size:13.5px; }
+footer { width:340px; }
+@media print, screen and (max-width: 960px) {
+  header, footer, section { width:auto; }
+  header h1, header p.tagline { white-space:normal; }
+}
 header img.photo {
   width:120px;
   height:120px;

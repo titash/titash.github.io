@@ -18,7 +18,7 @@
         <a href="{{ nav.homepage.url | url }}"><img class="photo" src="{{ config.extra.photo | url }}" alt="{{ config.extra.author }}"></a>
         {% endif %}
         <h1><a href="{{ nav.homepage.url | url }}">{{ config.extra.author }}</a></h1>
-        <p>{{ config.site_description }}</p>
+        <p class="tagline">{{ config.extra.tagline or config.site_description }}</p>
         {% if config.extra.links %}
         <p class="view">
           {% for link in config.extra.links %}<a href="{{ link.url | url }}">{{ link.name }}</a>{% if not loop.last %} · {% endif %}{% endfor %}
