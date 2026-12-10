@@ -295,3 +295,8 @@ header img.photo {
 }
 header p.view a { font-size:13px; }
 footer p { color:#999; }
+
+/* PDF icon button */
+header ul a.icon-button { padding-top:4px; height:36px; }
+header ul a.icon-button img { height:30px; width:auto; }
+header ul a.icon-button:hover img { opacity:.8; }

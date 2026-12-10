@@ -26,7 +26,11 @@
         {% endif %}
         <ul>
           {% for item in config.extra.buttons %}
+          {% if item.icon %}
+          <li><a class="icon-button" href="{{ item.url | url }}"{% if item.download %} download{% endif %} title="{{ item.title }}" aria-label="{{ item.title }}"><img src="{{ item.icon | url }}" alt=""></a></li>
+          {% else %}
           <li><a href="{{ item.url | url }}"{% if item.download %} download{% endif %}>{{ item.small }} <strong>{{ item.strong }}</strong></a></li>
+          {% endif %}
           {% endfor %}
         </ul>
       </header>

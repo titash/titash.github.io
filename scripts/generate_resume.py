@@ -248,7 +248,16 @@ def generate_pdf(data):
 
 def generate_markdown(data):
     p = data["personal"]
-    contact = " · ".join(f"[{t}]({h})" if h else t for t, h in contact_items(p))
+    # One contact detail per line: email, phone, address, GitHub, site.
+    items = dict(zip(["email", "phone"], contact_items(p)[:2]))
+    lines = [
+        f"[{p['email']}](mailto:{p['email']})",
+        items.get("phone") and f"[{items['phone'][0]}]({items['phone'][1]})",
+        p["location"],
+        p.get("github") and f"[{p['github'].split('//')[-1].rstrip('/')}]({p['github']})",
+        p.get("website") and f"[{p['website'].split('//')[-1].rstrip('/')}]({p['website']})",
+    ]
+    contact = "  \n".join(line for line in lines if line)
     L = [
         f"# {p['name']}",
         "",
@@ -258,7 +267,7 @@ def generate_markdown(data):
         contact,
         "{: .resume-contact }",
         "",
-        '<a class="pdf-download-btn" href="../pdf/resume.pdf" download>Download PDF</a>',
+        '<a class="pdf-download-btn" href="../pdf/resume.pdf" download title="Download resume as PDF" aria-label="Download resume as PDF"><img src="../images/pdf-icon.svg" alt=""></a>',
         "",
         "## Summary",
         "",
