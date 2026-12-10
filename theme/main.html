@@ -19,6 +19,12 @@
         {% endif %}
         <h1><a href="{{ nav.homepage.url | url }}">{{ config.extra.author }}</a></h1>
         <p class="tagline">{{ config.extra.tagline or config.site_description }}</p>
+        {% if config.extra.contact %}
+        <p class="contact">
+          {% for c in config.extra.contact %}{% if c.url %}<a href="{{ c.url }}">{{ c.text }}</a>{% else %}{{ c.text }}{% endif %}{% if not loop.last %}<br>{% endif %}
+          {% endfor %}
+        </p>
+        {% endif %}
         {% if config.extra.links %}
         <p class="view">
           {% for link in config.extra.links %}<a href="{{ link.url | url }}">{{ link.name }}</a>{% if not loop.last %} · {% endif %}{% endfor %}

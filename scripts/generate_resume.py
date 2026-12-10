@@ -248,24 +248,8 @@ def generate_pdf(data):
 
 def generate_markdown(data):
     p = data["personal"]
-    # One contact detail per line: email, phone, address, GitHub, site.
-    items = dict(zip(["email", "phone"], contact_items(p)[:2]))
-    lines = [
-        f"[{p['email']}](mailto:{p['email']})",
-        items.get("phone") and f"[{items['phone'][0]}]({items['phone'][1]})",
-        p["location"],
-        p.get("github") and f"[{p['github'].split('//')[-1].rstrip('/')}]({p['github']})",
-        p.get("website") and f"[{p['website'].split('//')[-1].rstrip('/')}]({p['website']})",
-    ]
-    contact = "  \n".join(line for line in lines if line)
     L = [
         f"# {p['name']}",
-        "",
-        f"**{p['title']}**",
-        "{: .resume-title }",
-        "",
-        contact,
-        "{: .resume-contact }",
         "",
         "## Summary",
         "",

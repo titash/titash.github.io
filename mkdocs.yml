@@ -20,10 +20,6 @@ extra:
   links:
     - name: Blog
       url: blog/hello-world/
-    - name: GitHub
-      url: https://github.com/titash
-    - name: titash@live.in
-      url: mailto:titash@live.in
   buttons:
     - small: Read
       strong: About
