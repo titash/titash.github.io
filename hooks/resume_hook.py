@@ -18,6 +18,26 @@ _spec.loader.exec_module(_mod)
 _generate = _mod.generate
 
 
+def on_config(config, **kwargs):
+    """Expose contact details from resume.json to the theme's left column."""
+    if not RESUME_JSON.exists():
+        return config
+    import json
+    p = json.loads(RESUME_JSON.read_text())["personal"]
+    short = lambda url: url.split("//")[-1].rstrip("/")
+    contact = [{"text": p["email"], "url": f"mailto:{p['email']}"}]
+    if p.get("phone"):
+        tel = p["phone"].replace(" ", "").replace("-", "")
+        contact.append({"text": p["phone"], "url": f"tel:{tel}"})
+    contact.append({"text": p["location"], "url": None})
+    if p.get("github"):
+        contact.append({"text": short(p["github"]), "url": p["github"]})
+    if p.get("website"):
+        contact.append({"text": short(p["website"]), "url": p["website"]})
+    config.extra["contact"] = contact
+    return config
+
+
 def on_pre_build(config, **kwargs):
     """Regenerate resume.md and docs/pdf/resume.pdf from resume.json before each build."""
     if not RESUME_JSON.exists():

@@ -294,6 +294,7 @@ header img.photo {
   margin:0 0 20px;
 }
 header p.view a { font-size:13px; }
+header p.contact { font-size:13px; line-height:1.7; }
 footer p { color:#999; }
 
 /* PDF icon button */

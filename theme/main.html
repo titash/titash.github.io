@@ -7,8 +7,8 @@
     {% if config.site_description %}<meta name="description" content="{{ config.site_description }}">{% endif %}
     {% if page and page.canonical_url %}<link rel="canonical" href="{{ page.canonical_url }}">{% endif %}
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Noto+Sans:400,400italic,700,700italic">
-    <link rel="stylesheet" href="{{ 'css/minimal.css' | url }}">
-    {% for path in config.extra_css %}<link rel="stylesheet" href="{{ path | url }}">
+    <link rel="stylesheet" href="{{ 'css/minimal.css' | url }}?v={{ build_date_utc.strftime('%Y%m%d%H%M') }}">
+    {% for path in config.extra_css %}<link rel="stylesheet" href="{{ path | url }}?v={{ build_date_utc.strftime('%Y%m%d%H%M') }}">
     {% endfor %}
   </head>
   <body>
@@ -19,6 +19,12 @@
         {% endif %}
         <h1><a href="{{ nav.homepage.url | url }}">{{ config.extra.author }}</a></h1>
         <p class="tagline">{{ config.extra.tagline or config.site_description }}</p>
+        {% if config.extra.contact %}
+        <p class="contact">
+          {% for c in config.extra.contact %}{% if c.url %}<a href="{{ c.url }}">{{ c.text }}</a>{% else %}{{ c.text }}{% endif %}{% if not loop.last %}<br>{% endif %}
+          {% endfor %}
+        </p>
+        {% endif %}
         {% if config.extra.links %}
         <p class="view">
           {% for link in config.extra.links %}<a href="{{ link.url | url }}">{{ link.name }}</a>{% if not loop.last %} · {% endif %}{% endfor %}
@@ -27,7 +33,7 @@
         <ul>
           {% for item in config.extra.buttons %}
           {% if item.icon %}
-          <li><a class="icon-button" href="{{ item.url | url }}"{% if item.download %} download{% endif %} title="{{ item.title }}" aria-label="{{ item.title }}"><img src="{{ item.icon | url }}" alt=""></a></li>
+          <li><a class="icon-button" href="{{ item.url | url }}"{% if item.download %} download{% endif %} title="{{ item.title }}" aria-label="{{ item.title }}"><img src="{{ item.icon | url }}" alt="" width="24" height="30"></a></li>
           {% else %}
           <li><a href="{{ item.url | url }}"{% if item.download %} download{% endif %}>{{ item.small }} <strong>{{ item.strong }}</strong></a></li>
           {% endif %}
