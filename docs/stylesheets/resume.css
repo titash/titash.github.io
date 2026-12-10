@@ -7,11 +7,8 @@ section h2 { font-size:20px; margin:28px 0 12px; padding-bottom:6px; border-bott
 section h3 { font-size:15px; color:#222; margin:18px 0 4px; }
 section h3 + p { font-size:13px; color:#727272; margin-bottom:8px; }
 section li { margin-bottom:4px; }
-.pdf-download-btn { display:inline-block; margin:0 0 8px; }
-.pdf-download-btn img { height:40px; width:auto; display:block; }
-.pdf-download-btn:hover img { opacity:.8; }
 
 @media print {
-  header, footer, .pdf-download-btn { display:none !important; }
+  header, footer { display:none !important; }
   section { width:auto; float:none; border:0; }
 }

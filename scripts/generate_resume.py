@@ -267,8 +267,6 @@ def generate_markdown(data):
         contact,
         "{: .resume-contact }",
         "",
-        '<a class="pdf-download-btn" href="../pdf/resume.pdf" download title="Download resume as PDF" aria-label="Download resume as PDF"><img src="../images/pdf-icon.svg" alt=""></a>',
-        "",
         "## Summary",
         "",
         data["summary"],
