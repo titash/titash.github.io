@@ -1,4 +1,7 @@
-"""MkDocs hook: add a timestamp and a permalink under the title of every blog post.
+"""MkDocs hook for the blog.
+
+- Adds a timestamp and a permalink under the title of every blog post.
+- Fills docs/blog/index.md with a list of all posts, newest first.
 
 Set the time in a post's front matter, e.g. ``date: 2026-03-28 14:30:00+01:00``
 (the UTC offset is optional).
@@ -6,8 +9,12 @@ A plain date (``date: 2026-03-28``) shows the date only.
 """
 
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from html import escape
+
+import yaml
+
+INDEX = "blog/index.md"
 
 
 def _when(value):
@@ -24,8 +31,49 @@ def _when(value):
     return text, text
 
 
+def _sort_key(value):
+    """Comparable UTC datetime for a front-matter date."""
+    if isinstance(value, datetime):
+        return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    if isinstance(value, date):
+        return datetime(value.year, value.month, value.day, tzinfo=timezone.utc)
+    return datetime.min.replace(tzinfo=timezone.utc)
+
+
+def _front_matter(path):
+    text = open(path, encoding="utf-8").read()
+    m = re.match(r"^---\s*\n(.*?)\n---\s*\n", text, re.S)
+    return (yaml.safe_load(m.group(1)) or {}) if m else {}
+
+
+def on_page_markdown(markdown, page, config, files):
+    """Replace the {{ posts }} marker in the blog index with every post."""
+    if page.file.src_uri != INDEX:
+        return markdown
+    posts = []
+    for f in files.documentation_pages():
+        if f.src_uri.startswith("blog/") and f.src_uri != INDEX:
+            meta = _front_matter(f.abs_src_path)
+            title = meta.get("title") or f.name.replace("-", " ").title()
+            posts.append((_sort_key(meta.get("date")), meta.get("date"), title, f))
+    posts.sort(key=lambda p: p[0], reverse=True)
+    items = []
+    for _, when, title, f in posts:
+        href = f.url[len("blog/"):]  # relative to /blog/
+        date_html = ""
+        if when:
+            iso, label = _when(when)
+            date_html = f'<time datetime="{escape(iso)}">{escape(label)}</time>'
+        items.append(
+            f'<li><a href="{escape(href)}">{escape(str(title))}</a>'
+            f' <span class="post-date">{date_html}</span></li>'
+        )
+    html = '<ul class="post-list">\n' + "\n".join(items) + "\n</ul>"
+    return markdown.replace("{{ posts }}", html if items else "No posts yet.")
+
+
 def on_page_content(html, page, config, files):
-    if not page.file.src_uri.startswith("blog/"):
+    if not page.file.src_uri.startswith("blog/") or page.file.src_uri == INDEX:
         return html
     parts = []
     if page.meta.get("date"):

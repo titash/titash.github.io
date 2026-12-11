@@ -11,4 +11,4 @@ What I care about most is reliability: databases, object storage and data pipeli
 You can reach me at [titash@live.in](mailto:titash@live.in) or find me on [GitHub](https://github.com/titash).
 {: .about-links }
 
-My resume is [here](resume.md) ([PDF](pdf/resume.pdf)). I also write occasionally on the [blog](blog/hello-world.md).
+My resume is [here](resume.md) ([PDF](pdf/resume.pdf)). I also write occasionally on the [blog](blog/index.md).

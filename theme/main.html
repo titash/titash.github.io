@@ -28,7 +28,7 @@
           <ul class="nav-bar">
             {% for item in config.extra.buttons %}
             {% if item.only_on is not defined or (page and page.url == item.only_on) %}
-            {% set active = page and item.page is defined and page.url == item.page %}
+            {% set active = page and ((item.page is defined and page.url == item.page) or (item.section is defined and page.url.startswith(item.section))) %}
             <li><a href="{{ item.url | url }}"{% if item.download %} download title="Download resume as PDF"{% endif %}{% if active %} class="active" aria-current="page"{% endif %}>
               <small>{{ item.small }}</small>
               <strong>{% if item.icon %}<img src="{{ item.icon | url }}" alt="" width="12" height="15">{% endif %}{{ item.strong }}</strong>
@@ -36,6 +36,13 @@
             {% endif %}
             {% endfor %}
           </ul>
+          {% set dl = config.extra.pdf_download %}
+          {% if dl and page and page.url == dl.only_on %}
+          <a class="pdf-download" href="{{ dl.url | url }}" download aria-label="Download resume (PDF)" aria-describedby="pdf-tip">
+            <img src="{{ dl.icon | url }}" alt="" width="24" height="30">
+            <span class="tip" id="pdf-tip" role="tooltip">Download resume (PDF)</span>
+          </a>
+          {% endif %}
         </nav>
       </header>
       <section>
@@ -45,5 +52,21 @@
         <p><small>Theme derived from <a href="https://github.com/orderedlist/minimal">minimal</a> by <a href="https://github.com/orderedlist">orderedlist</a> (CC BY-SA 3.0).</small></p>
       </footer>
     </div>
+    <script>
+      // Fade the resume's Download PDF link out before leaving the resume page.
+      (function () {
+        var dl = document.querySelector(".pdf-download");
+        if (!dl) return;
+        document.querySelectorAll(".nav-bar a").forEach(function (a) {
+          if (a.classList.contains("active")) return;
+          a.addEventListener("click", function (e) {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+            e.preventDefault();
+            dl.classList.add("leaving");
+            setTimeout(function () { window.location.href = a.href; }, 250);
+          });
+        });
+      })();
+    </script>
   </body>
 </html>

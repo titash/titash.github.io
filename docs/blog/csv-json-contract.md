@@ -73,7 +73,7 @@ The contract has two parts: how to *read* the file, and what each *column* must 
     {
       "name": "created_at",
       "type": "datetime2",
-      "format": "%Y-%m-%d %H:%M:%S.%f",
+      "format": "%Y-%m-%d %H:%M:%S",
       "nullable": false
     }
   ]
@@ -106,7 +106,7 @@ The types follow SQL Server names, because that's where many of these files end 
 | `decimal` | fits `precision` and `scale`, for example `decimal(12,2)` | `1200.50` |
 | `varchar` | ASCII text no longer than `length` | `anna@example.com` |
 | `nvarchar` | Unicode text no longer than `length` | `Björn` |
-| `datetime2` | parses with the column's `format` | `2026-01-05 09:15:00.000000` |
+| `datetime2` | parses with the column's `format` | `2026-01-05 09:15:00` |
 
 Each column can also set `nullable`, `unique`, `min`, `max` and a regex `pattern`.
 
@@ -117,8 +117,9 @@ This is a complete, dependency-free Python validator. It reads the file with the
 ```python
 """Validate a CSV file against a JSON contract.
 
-Valid rows go to <name>.valid.csv, invalid rows to <name>.errors.csv
-with the line number and the reasons the row was rejected.
+Valid rows go to <name>.valid.csv. Invalid rows go to
+<name>.errors.csv with the line number and the reasons
+the row was rejected.
 
 Usage: python validate_csv.py contract.json input.csv
 """
@@ -133,17 +134,21 @@ from pathlib import Path
 
 INT_RANGES = {
     "tinyint": (0, 255),
-    "smallint": (-2**15, 2**15 - 1),
-    "int": (-2**31, 2**31 - 1),
-    "bigint": (-2**63, 2**63 - 1),
+    "smallint": (-(2**15), 2**15 - 1),
+    "int": (-(2**31), 2**31 - 1),
+    "bigint": (-(2**63), 2**63 - 1),
 }
 
 
 def check_value(raw, col, file_cfg):
-    """Return an error message, or None when the value is valid."""
+    """Return an error message, or None if valid."""
     name, kind = col["name"], col["type"]
     if raw in file_cfg.get("null_values", [""]):
-        return None if col.get("nullable", True) else f"{name}: required"
+        return (
+            None
+            if col.get("nullable", True)
+            else f"{name}: required"
+        )
 
     if kind in INT_RANGES:
         if not re.fullmatch(r"[+-]?\d+", raw):
@@ -151,49 +156,99 @@ def check_value(raw, col, file_cfg):
         lo, hi = INT_RANGES[kind]
         value = int(raw)
         if not lo <= value <= hi:
-            return f"{name}: {value} is outside the {kind} range"
+            return (
+                f"{name}: {value} out of {kind} range"
+            )
     elif kind == "decimal":
         try:
-            value = Decimal(raw.replace(file_cfg.get("decimal_separator", "."), "."))
+            value = Decimal(
+                raw.replace(
+                    file_cfg.get(
+                        "decimal_separator", "."
+                    ),
+                    ".",
+                )
+            )
         except InvalidOperation:
             return f"{name}: '{raw}' is not a decimal"
         if not value.is_finite():
             return f"{name}: '{raw}' is not a decimal"
-        p, s = col.get("precision", 18), col.get("scale", 0)
+        p, s = col.get("precision", 18), col.get(
+            "scale", 0
+        )
         _, digits, exp = value.as_tuple()
         scale = max(-exp, 0)
         if scale > s or len(digits) - scale > p - s:
-            return f"{name}: {raw} does not fit decimal({p},{s})"
+            return f"{name}: {raw} > decimal({p},{s})"
     elif kind == "bit":
         if raw not in ("0", "1"):
-            return f"{name}: '{raw}' is not a bit (0 or 1)"
+            return (
+                f"{name}: '{raw}' is not a bit (0 or 1)"
+            )
         value = int(raw)
     elif kind in ("date", "datetime2"):
-        fmt = col.get("format", "%Y-%m-%d" if kind == "date" else "%Y-%m-%d %H:%M:%S")
+        fmt = col.get(
+            "format",
+            (
+                "%Y-%m-%d"
+                if kind == "date"
+                else "%Y-%m-%d %H:%M:%S"
+            ),
+        )
         try:
             value = datetime.strptime(raw, fmt)
         except ValueError:
-            return f"{name}: '{raw}' does not match {fmt}"
-    elif kind in ("varchar", "nvarchar", "char", "nchar"):
+            return (
+                f"{name}: '{raw}' does not match {fmt}"
+            )
+    elif kind in (
+        "varchar",
+        "nvarchar",
+        "char",
+        "nchar",
+    ):
         value = raw
-        if kind in ("varchar", "char") and not raw.isascii():
-            return f"{name}: non-ASCII text in a {kind} column"
+        if (
+            kind in ("varchar", "char")
+            and not raw.isascii()
+        ):
+            return f"{name}: non-ASCII text in {kind}"
         if "length" in col and len(raw) > col["length"]:
-            return f"{name}: longer than {col['length']} characters"
-        if "pattern" in col and not re.fullmatch(col["pattern"], raw):
-            return f"{name}: '{raw}' does not match the expected pattern"
+            return f"{name}: over {col['length']} chars"
+        if "pattern" in col and not re.fullmatch(
+            col["pattern"], raw
+        ):
+            return f"{name}: '{raw}' fails the pattern"
     else:
-        return f"{name}: unknown type '{kind}' in contract"
+        return (
+            f"{name}: unknown type '{kind}' in contract"
+        )
 
     if "min" in col and value < col["min"]:
-        return f"{name}: {value} is below the minimum {col['min']}"
+        return f"{name}: {value} < min {col['min']}"
     if "max" in col and value > col["max"]:
-        return f"{name}: {value} is above the maximum {col['max']}"
+        return f"{name}: {value} > max {col['max']}"
     return None
 
 
+def check_unique(row, columns, seen):
+    """Track unique columns; report repeated values."""
+    errors = []
+    for col, raw in zip(columns, row):
+        if col["name"] not in seen:
+            continue
+        if raw in seen[col["name"]]:
+            errors.append(
+                f"{col['name']}: duplicate '{raw}'"
+            )
+        seen[col["name"]].add(raw)
+    return errors
+
+
 def validate(contract_path, csv_path):
-    contract = json.loads(Path(contract_path).read_text(encoding="utf-8"))
+    contract = json.loads(
+        Path(contract_path).read_text(encoding="utf-8")
+    )
     cfg, columns = contract["file"], contract["columns"]
     names = [c["name"] for c in columns]
     dialect = dict(
@@ -205,12 +260,22 @@ def validate(contract_path, csv_path):
     src = Path(csv_path)
     valid_path = src.with_suffix(".valid.csv")
     error_path = src.with_suffix(".errors.csv")
-    seen = {c["name"]: set() for c in columns if c.get("unique")}
+    seen = {
+        c["name"]: set()
+        for c in columns
+        if c.get("unique")
+    }
     counts = {"valid": 0, "errors": 0}
 
-    with open(src, newline="", encoding=cfg.get("encoding", "utf-8")) as fin, \
-         open(valid_path, "w", newline="", encoding="utf-8") as fok, \
-         open(error_path, "w", newline="", encoding="utf-8") as ferr:
+    with open(
+        src,
+        newline="",
+        encoding=cfg.get("encoding", "utf-8"),
+    ) as fin, open(
+        valid_path, "w", newline="", encoding="utf-8"
+    ) as fok, open(
+        error_path, "w", newline="", encoding="utf-8"
+    ) as ferr:
         reader = csv.reader(fin, **dialect)
         ok = csv.writer(fok, **dialect)
         bad = csv.writer(ferr, **dialect)
@@ -219,31 +284,42 @@ def validate(contract_path, csv_path):
         if cfg.get("has_header", True):
             header = next(reader, [])
             if header != names:
-                raise SystemExit(f"Header {header} does not match the contract {names}")
+                raise SystemExit(
+                    f"Bad header: {header}"
+                )
         ok.writerow(names)
         bad.writerow(["line_number", *names, "errors"])
 
+        n = len(columns)
         for row in reader:
             line = reader.line_num
-            if len(row) != len(columns):
-                errors = [f"expected {len(columns)} fields, got {len(row)}"]
+            if len(row) != n:
+                errors = [f"{len(row)} of {n} fields"]
             else:
-                errors = [e for raw, col in zip(row, columns)
-                          if (e := check_value(raw, col, cfg))]
-                for col, raw in zip(columns, row):
-                    if col["name"] in seen and not errors:
-                        if raw in seen[col["name"]]:
-                            errors.append(f"{col['name']}: duplicate value '{raw}'")
-                        seen[col["name"]].add(raw)
+                errors = [
+                    e
+                    for raw, col in zip(row, columns)
+                    if (e := check_value(raw, col, cfg))
+                ]
+                if not errors:
+                    errors = check_unique(
+                        row, columns, seen
+                    )
             if errors:
-                bad.writerow([line, *row, " | ".join(errors)])
+                bad.writerow(
+                    [line, *row, " | ".join(errors)]
+                )
                 counts["errors"] += 1
             else:
                 ok.writerow(row)
                 counts["valid"] += 1
 
-    print(f"{counts['valid']} valid rows -> {valid_path}")
-    print(f"{counts['errors']} error rows -> {error_path}")
+    print(
+        f"{counts['valid']} valid rows -> {valid_path}"
+    )
+    print(
+        f"{counts['errors']} error rows -> {error_path}"
+    )
     return counts
 
 
@@ -257,13 +333,13 @@ Here's a small file with a few deliberate problems:
 
 ```text
 customer_id;first_name;email;age;balance;is_active;created_at
-1;Anna;anna@example.com;34;1200.50;1;2026-01-05 09:15:00.000000
-2;Björn;not-an-email;41;99.99;1;2026-01-06 10:00:00.000000
-3;Chen;chen@example.com;-4;10.00;0;2026-01-07 11:30:00.000000
-4;"Dana; Jr.";;;5.5;1;2026-01-08 12:00:00.000000
-5;Eli;eli@example.com;29;abc;1;2026-02-30 08:00:00.000000
-1;Fay;fay@example.com;22;3.00;1;2026-01-09 13:45:00.000000
-6;Gus;gus@example.com;50;7.00;yes;2026-01-10 14:00:00.000000
+1;Anna;anna@example.com;34;1200.50;1;2026-01-05 09:15:00
+2;Björn;not-an-email;41;99.99;1;2026-01-06 10:00:00
+3;Chen;chen@example.com;-4;10.00;0;2026-01-07 11:30:00
+4;"Dana; Jr.";;;5.5;1;2026-01-08 12:00:00
+5;Eli;eli@example.com;29;abc;1;2026-02-30 08:00:00
+1;Fay;fay@example.com;22;3.00;1;2026-01-09 13:45:00
+6;Gus;gus@example.com;50;7.00;yes;2026-01-10 14:00:00
 7;Hal;hal@example.com;31;1.00;1
 ```
 
@@ -277,12 +353,12 @@ $ python validate_csv.py contract.json customers.csv
 
 ```text
 line_number;customer_id;first_name;email;age;balance;is_active;created_at;errors
-3;2;Björn;not-an-email;41;99.99;1;2026-01-06 10:00:00.000000;email: 'not-an-email' does not match the expected pattern
-4;3;Chen;chen@example.com;-4;10.00;0;2026-01-07 11:30:00.000000;age: -4 is below the minimum 0
-6;5;Eli;eli@example.com;29;abc;1;2026-02-30 08:00:00.000000;balance: 'abc' is not a decimal | created_at: '2026-02-30 08:00:00.000000' does not match %Y-%m-%d %H:%M:%S.%f
-7;1;Fay;fay@example.com;22;3.00;1;2026-01-09 13:45:00.000000;customer_id: duplicate value '1'
-8;6;Gus;gus@example.com;50;7.00;yes;2026-01-10 14:00:00.000000;is_active: 'yes' is not a bit (0 or 1)
-9;7;Hal;hal@example.com;31;1.00;1;expected 7 fields, got 6
+3;2;Björn;not-an-email;41;99.99;1;2026-01-06 10:00:00;email: 'not-an-email' fails the pattern
+4;3;Chen;chen@example.com;-4;10.00;0;2026-01-07 11:30:00;age: -4 < min 0
+6;5;Eli;eli@example.com;29;abc;1;2026-02-30 08:00:00;balance: 'abc' is not a decimal | created_at: '2026-02-30 08:00:00' does not match %Y-%m-%d %H:%M:%S
+7;1;Fay;fay@example.com;22;3.00;1;2026-01-09 13:45:00;customer_id: duplicate '1'
+8;6;Gus;gus@example.com;50;7.00;yes;2026-01-10 14:00:00;is_active: 'yes' is not a bit (0 or 1)
+9;7;Hal;hal@example.com;31;1.00;1;6 of 7 fields
 ```
 
 A few things are worth pointing out:
