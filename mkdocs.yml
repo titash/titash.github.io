@@ -8,6 +8,7 @@ nav:
   - Home: index.md
   - Resume: resume.md
   - Blog:
+    - blog/index.md
     - blog/csv-json-contract.md
     - blog/hello-world.md
 
@@ -29,7 +30,7 @@ extra:
       page: resume/
     - small: Read
       strong: Blog
-      url: blog/csv-json-contract/  # newest post
+      url: blog/  # lists all posts, newest first
       section: blog/
   pdf_download:
     url: pdf/resume.pdf

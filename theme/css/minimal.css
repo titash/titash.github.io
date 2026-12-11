@@ -397,3 +397,8 @@ pre {
   font-size: 12px;
 }
 pre code { white-space: inherit; }
+
+/* Blog index: posts newest first */
+section ul.post-list { list-style:none; padding:0; }
+section ul.post-list li { display:flex; justify-content:space-between; gap:16px; padding:8px 0; border-bottom:1px solid #eee; margin:0; }
+section ul.post-list li .post-date { color:#999; font-size:13px; white-space:nowrap; }

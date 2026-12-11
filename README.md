@@ -42,7 +42,7 @@ bash scripts/serve.sh
    Your content here...
    ```
 
-3. Add it to the nav in `mkdocs.yml`:
+3. The blog page (`/blog/`) lists every post in `docs/blog/` automatically, newest first. Also add it to the nav in `mkdocs.yml`:
 
    ```yaml
    nav:
