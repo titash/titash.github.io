@@ -39,6 +39,7 @@ extra:
 
 hooks:
   - hooks/resume_hook.py
+  - hooks/blog_hook.py
 
 extra_css:
   - stylesheets/resume.css
