@@ -29,11 +29,11 @@ bash scripts/serve.sh
 
 2. Write your content with front matter and a title. Each post shows its
    timestamp and a permalink under the title (set a time with
-   `date: 2026-03-28 14:30`, or just a date):
+   `date: 2026-03-28 14:30:00+01:00`, or just a date):
 
    ```markdown
    ---
-   date: 2026-03-28 14:30
+   date: 2026-03-28 14:30:00+01:00
    title: My New Post
    ---
 
