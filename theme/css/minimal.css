@@ -345,22 +345,46 @@ section p.post-meta { margin:-12px 0 20px; font-size:13px; color:#999; }
 section p.post-meta a.permalink { color:#999; }
 section p.post-meta a.permalink:hover { color:#39c; }
 
-/* Download PDF link under the nav bar, resume page only */
+/* Icon-only Download PDF button under the nav bar (resume page only).
+   44x44 target, accessible name via aria-label, and a visible tooltip on
+   hover and keyboard focus (not just a title attribute). */
 @keyframes pdf-fade-in { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
 header a.pdf-download {
+  position:relative;
   display:inline-flex;
   align-items:center;
-  gap:6px;
-  margin:-8px 0 20px;
-  font-size:13px;
-  color:#39c;
+  justify-content:center;
+  width:44px;
+  height:44px;
+  margin:-10px 0 20px -8px;
+  border-radius:8px;
   animation:pdf-fade-in .4s ease-out both;
-  transition:opacity .25s ease-in, transform .25s ease-in;
+  transition:opacity .25s ease-in, transform .25s ease-in, background-color .15s;
 }
-header a.pdf-download:hover { color:#069; }
+header a.pdf-download:hover { background:#f0f0f0; }
+header a.pdf-download:focus-visible { outline:2px solid #39c; outline-offset:2px; }
+header a.pdf-download img { display:block; }
+header a.pdf-download .tip {
+  position:absolute;
+  left:50px;
+  top:50%;
+  transform:translate(-4px, -50%);
+  white-space:nowrap;
+  padding:4px 8px;
+  border-radius:4px;
+  background:#222;
+  color:#fff;
+  font-size:12px;
+  line-height:1.3;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .15s, transform .15s;
+}
+header a.pdf-download:hover .tip,
+header a.pdf-download:focus-visible .tip { opacity:1; transform:translate(0, -50%); }
 header a.pdf-download.leaving { opacity:0; transform:translateY(-4px); }
 @media (prefers-reduced-motion: reduce) {
-  header a.pdf-download { animation:none; transition:none; }
+  header a.pdf-download, header a.pdf-download .tip { animation:none; transition:none; }
 }
 @media print { header a.pdf-download { display:none !important; } }
 header p.contact span.c { display:block; }
