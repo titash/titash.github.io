@@ -17,17 +17,21 @@ theme:
 extra:
   author: Titash Roy Choudhury
   tagline: Senior Data Platform Engineer (Backend & DataOps)
-  links:
-    - name: Blog
-      url: blog/hello-world/
   buttons:
     - small: Read
       strong: About
       url: ./
+      page: ""
     - small: View
       strong: Resume
       url: resume/
-    - title: Download resume as PDF
+      page: resume/
+    - small: Read
+      strong: Blog
+      url: blog/hello-world/
+      page: blog/hello-world/
+    - small: Download
+      strong: PDF
       icon: images/pdf-icon.svg
       url: pdf/resume.pdf
       download: true

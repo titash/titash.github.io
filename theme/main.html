@@ -25,20 +25,17 @@
           {% endfor %}
         </p>
         {% endif %}
-        {% if config.extra.links %}
-        <p class="view">
-          {% for link in config.extra.links %}<a href="{{ link.url | url }}">{{ link.name }}</a>{% if not loop.last %} · {% endif %}{% endfor %}
-        </p>
-        {% endif %}
-        <ul>
-          {% for item in config.extra.buttons %}
-          {% if item.icon %}
-          <li><a class="icon-button" href="{{ item.url | url }}"{% if item.download %} download{% endif %} title="{{ item.title }}" aria-label="{{ item.title }}"><img src="{{ item.icon | url }}" alt="" width="24" height="30"></a></li>
-          {% else %}
-          <li><a href="{{ item.url | url }}"{% if item.download %} download{% endif %}>{{ item.small }} <strong>{{ item.strong }}</strong></a></li>
-          {% endif %}
-          {% endfor %}
-        </ul>
+        <nav>
+          <ul class="nav-bar">
+            {% for item in config.extra.buttons %}
+            {% set active = page and item.page is defined and page.url == item.page %}
+            <li><a href="{{ item.url | url }}"{% if item.download %} download title="Download resume as PDF"{% endif %}{% if active %} class="active" aria-current="page"{% endif %}>
+              <small>{{ item.small }}</small>
+              <strong>{% if item.icon %}<img src="{{ item.icon | url }}" alt="" width="12" height="15">{% endif %}{{ item.strong }}</strong>
+            </a></li>
+            {% endfor %}
+          </ul>
+        </nav>
       </header>
       <section>
         {{ page.content }}
