@@ -9,6 +9,10 @@ CSV is still the most common way data arrives at a data platform: exports from s
 
 A pattern I like is to describe every incoming CSV feed with a small **JSON contract**, and to validate each file against it before anything is loaded. Rows that pass go on to the next step. Rows that fail are written to a separate **error file**, with the line number and the reason, so nothing is silently dropped and the good data isn't blocked by a few bad rows.
 
+> **Try it live:** [open the demo](https://titash.github.io/csv-contract-pipeline/) to edit a CSV and its contract, run the pipeline, and see the error records it separates out. The code is on GitHub at [titash/csv-contract-pipeline](https://github.com/titash/csv-contract-pipeline).
+>
+> The demo needs no server. Your browser downloads [Pyodide](https://pyodide.org/), a build of Python compiled to WebAssembly, and runs the same Python validator locally, so your CSV never leaves your machine.
+
 ## The contract
 
 The contract has two parts: how to *read* the file, and what each *column* must contain.
@@ -377,3 +381,5 @@ A few things are worth pointing out:
 - **Stream large files.** The validator processes one row at a time, so memory stays flat. Only the `unique` check keeps values in memory; for very large files, use a database or a Bloom filter instead.
 
 A contract like this turns "the file looked wrong" into a precise, reviewable list of problems. It also gives the source system's owners something concrete to agree to.
+
+**Next:** try the [live demo](https://titash.github.io/csv-contract-pipeline/), or read its [roadmap](https://github.com/titash/csv-contract-pipeline/blob/main/ROADMAP.md) for the features above.
