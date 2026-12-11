@@ -31,6 +31,9 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-noto-core
 
+      - name: Install Chromium for printing the resume PDF
+        run: uv run playwright install --with-deps chromium
+
       - name: Regenerate resume.md and resume.pdf from resume.json
         run: uv run python scripts/generate_resume.py
 

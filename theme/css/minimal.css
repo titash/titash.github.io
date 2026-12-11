@@ -344,3 +344,5 @@ header ul.nav-bar a.active strong { color:#39c; }
 section p.post-meta { margin:-12px 0 20px; font-size:13px; color:#999; }
 section p.post-meta a.permalink { color:#999; }
 section p.post-meta a.permalink:hover { color:#39c; }
+
+header p.contact span.c { display:block; }

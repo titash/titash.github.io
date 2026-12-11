@@ -7,3 +7,8 @@ dependencies = [
     "mkdocs-simple-blog>=0.4.1",
     "reportlab>=4.4.10",
 ]
+
+[dependency-groups]
+dev = [
+    "playwright>=1.66.0",
+]
