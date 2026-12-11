@@ -28,11 +28,13 @@
         <nav>
           <ul class="nav-bar">
             {% for item in config.extra.buttons %}
+            {% if item.only_on is not defined or (page and page.url == item.only_on) %}
             {% set active = page and item.page is defined and page.url == item.page %}
             <li><a href="{{ item.url | url }}"{% if item.download %} download title="Download resume as PDF"{% endif %}{% if active %} class="active" aria-current="page"{% endif %}>
               <small>{{ item.small }}</small>
               <strong>{% if item.icon %}<img src="{{ item.icon | url }}" alt="" width="12" height="15">{% endif %}{{ item.strong }}</strong>
             </a></li>
+            {% endif %}
             {% endfor %}
           </ul>
         </nav>

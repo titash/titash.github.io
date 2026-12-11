@@ -35,6 +35,7 @@ extra:
       icon: images/pdf-icon.svg
       url: pdf/resume.pdf
       download: true
+      only_on: resume/  # show the PDF button on the resume page only
 
 hooks:
   - hooks/resume_hook.py
