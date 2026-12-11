@@ -27,9 +27,16 @@ bash scripts/serve.sh
    docs/blog/my-new-post.md
    ```
 
-2. Write your content with a title:
+2. Write your content with front matter and a title. Each post shows its
+   timestamp and a permalink under the title (set a time with
+   `date: 2026-03-28 14:30`, or just a date):
 
    ```markdown
+   ---
+   date: 2026-03-28 14:30
+   title: My New Post
+   ---
+
    # My New Post
 
    Your content here...

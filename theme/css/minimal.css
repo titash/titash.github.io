@@ -339,3 +339,8 @@ header ul.nav-bar a.active strong { color:#39c; }
 @media print, screen and (max-width: 960px) {
   header ul.nav-bar { position:static; width:auto; max-width:420px; }
 }
+
+/* Blog post timestamp and permalink */
+section p.post-meta { margin:-12px 0 20px; font-size:13px; color:#999; }
+section p.post-meta a.permalink { color:#999; }
+section p.post-meta a.permalink:hover { color:#39c; }
