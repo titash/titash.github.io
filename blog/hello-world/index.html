@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hello World · Titash Roy Choudhury</title>
+    <meta name="description" content="Senior Data Platform Engineer (Backend & DataOps), Stockholm">
+    <link rel="canonical" href="https://titash.github.io/blog/hello-world/">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Noto+Sans:400,400italic,700,700italic">
+    <link rel="stylesheet" href="../../css/minimal.css?v=202612111302">
+    <link rel="stylesheet" href="../../stylesheets/resume.css?v=202612111302">
+    
+  </head>
+  <body>
+    <div class="wrapper">
+      <header>
+        
+        <h1><a href="../..">Titash Roy Choudhury</a></h1>
+        <p class="tagline">Senior Data Platform Engineer (Backend & DataOps)</p>
+        
+        <p class="contact">
+          <span class="c"><a href="mailto:titash@live.in">titash@live.in</a></span><span class="c"><a href="tel:+46707393785">+46 70-739 37 85</a></span><span class="c">170 76, Solna, Sweden</span><span class="c"><a href="https://github.com/titash">github.com/titash</a></span><span class="c"><a href="https://titash.github.io">titash.github.io</a></span>
+        </p>
+        
+        <nav>
+          <ul class="nav-bar">
+            
+            
+            
+            <li><a href="../../">
+              <small>Read</small>
+              <strong>About</strong>
+            </a></li>
+            
+            
+            
+            
+            <li><a href="../../resume/">
+              <small>View</small>
+              <strong>Resume</strong>
+            </a></li>
+            
+            
+            
+            
+            <li><a href="../" class="active" aria-current="page">
+              <small>Read</small>
+              <strong>Blog</strong>
+            </a></li>
+            
+            
+          </ul>
+          
+          
+        </nav>
+      </header>
+      <section>
+        <h1 id="hello-world">Hello World</h1><p class="post-meta"><time datetime="2026-03-28T21:56:00+01:00">28 March 2026, 21:56 UTC+1</time> · <a class="permalink" href="https://titash.github.io/blog/hello-world/" rel="bookmark">Permalink</a></p>
+<p>Welcome to my blog! I'll be sharing insights on data engineering, cloud platforms, and things I learn along the way.</p>
+<p>Stay tuned for more posts.</p>
+      </section>
+      <footer>
+        <p><small>Theme derived from <a href="https://github.com/orderedlist/minimal">minimal</a> by <a href="https://github.com/orderedlist">orderedlist</a> (CC BY-SA 3.0).</small></p>
+      </footer>
+    </div>
+    <script>
+      // Fade the resume's Download PDF link out before leaving the resume page.
+      (function () {
+        var dl = document.querySelector(".pdf-download");
+        if (!dl) return;
+        document.querySelectorAll(".nav-bar a").forEach(function (a) {
+          if (a.classList.contains("active")) return;
+          a.addEventListener("click", function (e) {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+            e.preventDefault();
+            dl.classList.add("leaving");
+            setTimeout(function () { window.location.href = a.href; }, 250);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

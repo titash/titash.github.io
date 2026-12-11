@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>A JSON contract for validating CSV files · Titash Roy Choudhury</title>
+    <meta name="description" content="Senior Data Platform Engineer (Backend & DataOps), Stockholm">
+    <link rel="canonical" href="https://titash.github.io/blog/csv-json-contract/">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Noto+Sans:400,400italic,700,700italic">
+    <link rel="stylesheet" href="../../css/minimal.css?v=202612111302">
+    <link rel="stylesheet" href="../../stylesheets/resume.css?v=202612111302">
+    
+  </head>
+  <body>
+    <div class="wrapper">
+      <header>
+        
+        <h1><a href="../..">Titash Roy Choudhury</a></h1>
+        <p class="tagline">Senior Data Platform Engineer (Backend & DataOps)</p>
+        
+        <p class="contact">
+          <span class="c"><a href="mailto:titash@live.in">titash@live.in</a></span><span class="c"><a href="tel:+46707393785">+46 70-739 37 85</a></span><span class="c">170 76, Solna, Sweden</span><span class="c"><a href="https://github.com/titash">github.com/titash</a></span><span class="c"><a href="https://titash.github.io">titash.github.io</a></span>
+        </p>
+        
+        <nav>
+          <ul class="nav-bar">
+            
+            
+            
+            <li><a href="../../">
+              <small>Read</small>
+              <strong>About</strong>
+            </a></li>
+            
+            
+            
+            
+            <li><a href="../../resume/">
+              <small>View</small>
+              <strong>Resume</strong>
+            </a></li>
+            
+            
+            
+            
+            <li><a href="../" class="active" aria-current="page">
+              <small>Read</small>
+              <strong>Blog</strong>
+            </a></li>
+            
+            
+          </ul>
+          
+          
+        </nav>
+      </header>
+      <section>
+        <h1 id="a-json-contract-for-validating-csv-files">A JSON contract for validating CSV files</h1><p class="post-meta"><time datetime="2026-12-11T13:45:00+01:00">11 December 2026, 13:45 UTC+1</time> · <a class="permalink" href="https://titash.github.io/blog/csv-json-contract/" rel="bookmark">Permalink</a></p>
+<p>CSV is still the most common way data arrives at a data platform: exports from source systems, partner drops in object storage, files attached to emails. It is also the least predictable. The separator changes, someone saves the file as Windows-1252, a date comes in as <code>30/02/2026</code>, and a load job fails at 3 a.m. halfway through a file.</p>
+<p>A pattern I like is to describe every incoming CSV feed with a small <strong>JSON contract</strong>, and to validate each file against it before anything is loaded. Rows that pass go on to the next step. Rows that fail are written to a separate <strong>error file</strong>, with the line number and the reason, so nothing is silently dropped and the good data isn't blocked by a few bad rows.</p>
+<h2 id="the-contract">The contract</h2>
+<p>The contract has two parts: how to <em>read</em> the file, and what each <em>column</em> must contain.</p>
+<pre><code class="language-json">{
+  &quot;contract&quot;: &quot;customers&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;file&quot;: {
+    &quot;encoding&quot;: &quot;utf-8&quot;,
+    &quot;delimiter&quot;: &quot;;&quot;,
+    &quot;text_qualifier&quot;: &quot;\&quot;&quot;,
+    &quot;escape_char&quot;: null,
+    &quot;has_header&quot;: true,
+    &quot;line_terminator&quot;: &quot;\n&quot;,
+    &quot;null_values&quot;: [
+      &quot;&quot;,
+      &quot;NULL&quot;
+    ],
+    &quot;decimal_separator&quot;: &quot;.&quot;,
+    &quot;skip_rows&quot;: 0
+  },
+  &quot;columns&quot;: [
+    {
+      &quot;name&quot;: &quot;customer_id&quot;,
+      &quot;type&quot;: &quot;bigint&quot;,
+      &quot;nullable&quot;: false,
+      &quot;unique&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;first_name&quot;,
+      &quot;type&quot;: &quot;nvarchar&quot;,
+      &quot;length&quot;: 50,
+      &quot;nullable&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;email&quot;,
+      &quot;type&quot;: &quot;varchar&quot;,
+      &quot;length&quot;: 254,
+      &quot;nullable&quot;: true,
+      &quot;pattern&quot;: &quot;^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$&quot;
+    },
+    {
+      &quot;name&quot;: &quot;age&quot;,
+      &quot;type&quot;: &quot;int&quot;,
+      &quot;nullable&quot;: true,
+      &quot;min&quot;: 0,
+      &quot;max&quot;: 150
+    },
+    {
+      &quot;name&quot;: &quot;balance&quot;,
+      &quot;type&quot;: &quot;decimal&quot;,
+      &quot;precision&quot;: 12,
+      &quot;scale&quot;: 2,
+      &quot;nullable&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;is_active&quot;,
+      &quot;type&quot;: &quot;bit&quot;,
+      &quot;nullable&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;created_at&quot;,
+      &quot;type&quot;: &quot;datetime2&quot;,
+      &quot;format&quot;: &quot;%Y-%m-%d %H:%M:%S&quot;,
+      &quot;nullable&quot;: false
+    }
+  ]
+}
+</code></pre>
+<h3 id="file-level-settings">File-level settings</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it controls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>encoding</code></td>
+<td>How bytes are decoded, for example <code>utf-8</code>, <code>utf-16</code> or <code>cp1252</code>.</td>
+</tr>
+<tr>
+<td><code>delimiter</code></td>
+<td>The field separator: <code>,</code>, <code>;</code>, <code>\t</code>, <code>|</code>.</td>
+</tr>
+<tr>
+<td><code>text_qualifier</code></td>
+<td>The quote character that wraps values containing the separator, usually <code>"</code>.</td>
+</tr>
+<tr>
+<td><code>escape_char</code></td>
+<td>The escape character, if the source escapes quotes instead of doubling them (<code>""</code>).</td>
+</tr>
+<tr>
+<td><code>has_header</code></td>
+<td>Whether the first row is a header. If it is, it must match the contract's column names.</td>
+</tr>
+<tr>
+<td><code>line_terminator</code></td>
+<td><code>\n</code> or <code>\r\n</code>, for writing output files the same way.</td>
+</tr>
+<tr>
+<td><code>null_values</code></td>
+<td>Which raw strings mean "no value", for example an empty string or <code>NULL</code>.</td>
+</tr>
+<tr>
+<td><code>decimal_separator</code></td>
+<td><code>.</code> or <code>,</code> for decimal numbers.</td>
+</tr>
+<tr>
+<td><code>skip_rows</code></td>
+<td>Rows to skip before the header, such as banners added by some exports.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="column-level-types">Column-level types</h3>
+<p>The types follow SQL Server names, because that's where many of these files end up. You can just as easily map them to PostgreSQL or BigQuery types.</p>
+<table>
+<thead>
+<tr>
+<th>Contract type</th>
+<th>Rule</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bit</code></td>
+<td><code>0</code> or <code>1</code></td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td><code>int</code></td>
+<td>whole number from -2,147,483,648 to 2,147,483,647</td>
+<td><code>42</code></td>
+</tr>
+<tr>
+<td><code>bigint</code></td>
+<td>whole number within the 64-bit range</td>
+<td><code>9007199254740993</code></td>
+</tr>
+<tr>
+<td><code>decimal</code></td>
+<td>fits <code>precision</code> and <code>scale</code>, for example <code>decimal(12,2)</code></td>
+<td><code>1200.50</code></td>
+</tr>
+<tr>
+<td><code>varchar</code></td>
+<td>ASCII text no longer than <code>length</code></td>
+<td><code>anna@example.com</code></td>
+</tr>
+<tr>
+<td><code>nvarchar</code></td>
+<td>Unicode text no longer than <code>length</code></td>
+<td><code>Björn</code></td>
+</tr>
+<tr>
+<td><code>datetime2</code></td>
+<td>parses with the column's <code>format</code></td>
+<td><code>2026-01-05 09:15:00</code></td>
+</tr>
+</tbody>
+</table>
+<p>Each column can also set <code>nullable</code>, <code>unique</code>, <code>min</code>, <code>max</code> and a regex <code>pattern</code>.</p>
+<h2 id="the-validator">The validator</h2>
+<p>This is a complete, dependency-free Python validator. It reads the file with the contract's dialect, checks every value, and writes two files: <code>&lt;name&gt;.valid.csv</code> and <code>&lt;name&gt;.errors.csv</code>.</p>
+<pre><code class="language-python">&quot;&quot;&quot;Validate a CSV file against a JSON contract.
+
+Valid rows go to &lt;name&gt;.valid.csv. Invalid rows go to
+&lt;name&gt;.errors.csv with the line number and the reasons
+the row was rejected.
+
+Usage: python validate_csv.py contract.json input.csv
+&quot;&quot;&quot;
+
+import csv
+import json
+import re
+import sys
+from datetime import datetime
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+INT_RANGES = {
+    &quot;tinyint&quot;: (0, 255),
+    &quot;smallint&quot;: (-(2**15), 2**15 - 1),
+    &quot;int&quot;: (-(2**31), 2**31 - 1),
+    &quot;bigint&quot;: (-(2**63), 2**63 - 1),
+}
+
+
+def check_value(raw, col, file_cfg):
+    &quot;&quot;&quot;Return an error message, or None if valid.&quot;&quot;&quot;
+    name, kind = col[&quot;name&quot;], col[&quot;type&quot;]
+    if raw in file_cfg.get(&quot;null_values&quot;, [&quot;&quot;]):
+        return (
+            None
+            if col.get(&quot;nullable&quot;, True)
+            else f&quot;{name}: required&quot;
+        )
+
+    if kind in INT_RANGES:
+        if not re.fullmatch(r&quot;[+-]?\d+&quot;, raw):
+            return f&quot;{name}: '{raw}' is not an {kind}&quot;
+        lo, hi = INT_RANGES[kind]
+        value = int(raw)
+        if not lo &lt;= value &lt;= hi:
+            return (
+                f&quot;{name}: {value} out of {kind} range&quot;
+            )
+    elif kind == &quot;decimal&quot;:
+        try:
+            value = Decimal(
+                raw.replace(
+                    file_cfg.get(
+                        &quot;decimal_separator&quot;, &quot;.&quot;
+                    ),
+                    &quot;.&quot;,
+                )
+            )
+        except InvalidOperation:
+            return f&quot;{name}: '{raw}' is not a decimal&quot;
+        if not value.is_finite():
+            return f&quot;{name}: '{raw}' is not a decimal&quot;
+        p, s = col.get(&quot;precision&quot;, 18), col.get(
+            &quot;scale&quot;, 0
+        )
+        _, digits, exp = value.as_tuple()
+        scale = max(-exp, 0)
+        if scale &gt; s or len(digits) - scale &gt; p - s:
+            return f&quot;{name}: {raw} &gt; decimal({p},{s})&quot;
+    elif kind == &quot;bit&quot;:
+        if raw not in (&quot;0&quot;, &quot;1&quot;):
+            return (
+                f&quot;{name}: '{raw}' is not a bit (0 or 1)&quot;
+            )
+        value = int(raw)
+    elif kind in (&quot;date&quot;, &quot;datetime2&quot;):
+        fmt = col.get(
+            &quot;format&quot;,
+            (
+                &quot;%Y-%m-%d&quot;
+                if kind == &quot;date&quot;
+                else &quot;%Y-%m-%d %H:%M:%S&quot;
+            ),
+        )
+        try:
+            value = datetime.strptime(raw, fmt)
+        except ValueError:
+            return (
+                f&quot;{name}: '{raw}' does not match {fmt}&quot;
+            )
+    elif kind in (
+        &quot;varchar&quot;,
+        &quot;nvarchar&quot;,
+        &quot;char&quot;,
+        &quot;nchar&quot;,
+    ):
+        value = raw
+        if (
+            kind in (&quot;varchar&quot;, &quot;char&quot;)
+            and not raw.isascii()
+        ):
+            return f&quot;{name}: non-ASCII text in {kind}&quot;
+        if &quot;length&quot; in col and len(raw) &gt; col[&quot;length&quot;]:
+            return f&quot;{name}: over {col['length']} chars&quot;
+        if &quot;pattern&quot; in col and not re.fullmatch(
+            col[&quot;pattern&quot;], raw
+        ):
+            return f&quot;{name}: '{raw}' fails the pattern&quot;
+    else:
+        return (
+            f&quot;{name}: unknown type '{kind}' in contract&quot;
+        )
+
+    if &quot;min&quot; in col and value &lt; col[&quot;min&quot;]:
+        return f&quot;{name}: {value} &lt; min {col['min']}&quot;
+    if &quot;max&quot; in col and value &gt; col[&quot;max&quot;]:
+        return f&quot;{name}: {value} &gt; max {col['max']}&quot;
+    return None
+
+
+def check_unique(row, columns, seen):
+    &quot;&quot;&quot;Track unique columns; report repeated values.&quot;&quot;&quot;
+    errors = []
+    for col, raw in zip(columns, row):
+        if col[&quot;name&quot;] not in seen:
+            continue
+        if raw in seen[col[&quot;name&quot;]]:
+            errors.append(
+                f&quot;{col['name']}: duplicate '{raw}'&quot;
+            )
+        seen[col[&quot;name&quot;]].add(raw)
+    return errors
+
+
+def validate(contract_path, csv_path):
+    contract = json.loads(
+        Path(contract_path).read_text(encoding=&quot;utf-8&quot;)
+    )
+    cfg, columns = contract[&quot;file&quot;], contract[&quot;columns&quot;]
+    names = [c[&quot;name&quot;] for c in columns]
+    dialect = dict(
+        delimiter=cfg.get(&quot;delimiter&quot;, &quot;,&quot;),
+        quotechar=cfg.get(&quot;text_qualifier&quot;) or '&quot;',
+        escapechar=cfg.get(&quot;escape_char&quot;),
+        doublequote=cfg.get(&quot;escape_char&quot;) is None,
+    )
+    src = Path(csv_path)
+    valid_path = src.with_suffix(&quot;.valid.csv&quot;)
+    error_path = src.with_suffix(&quot;.errors.csv&quot;)
+    seen = {
+        c[&quot;name&quot;]: set()
+        for c in columns
+        if c.get(&quot;unique&quot;)
+    }
+    counts = {&quot;valid&quot;: 0, &quot;errors&quot;: 0}
+
+    with open(
+        src,
+        newline=&quot;&quot;,
+        encoding=cfg.get(&quot;encoding&quot;, &quot;utf-8&quot;),
+    ) as fin, open(
+        valid_path, &quot;w&quot;, newline=&quot;&quot;, encoding=&quot;utf-8&quot;
+    ) as fok, open(
+        error_path, &quot;w&quot;, newline=&quot;&quot;, encoding=&quot;utf-8&quot;
+    ) as ferr:
+        reader = csv.reader(fin, **dialect)
+        ok = csv.writer(fok, **dialect)
+        bad = csv.writer(ferr, **dialect)
+        for _ in range(cfg.get(&quot;skip_rows&quot;, 0)):
+            next(reader, None)
+        if cfg.get(&quot;has_header&quot;, True):
+            header = next(reader, [])
+            if header != names:
+                raise SystemExit(
+                    f&quot;Bad header: {header}&quot;
+                )
+        ok.writerow(names)
+        bad.writerow([&quot;line_number&quot;, *names, &quot;errors&quot;])
+
+        n = len(columns)
+        for row in reader:
+            line = reader.line_num
+            if len(row) != n:
+                errors = [f&quot;{len(row)} of {n} fields&quot;]
+            else:
+                errors = [
+                    e
+                    for raw, col in zip(row, columns)
+                    if (e := check_value(raw, col, cfg))
+                ]
+                if not errors:
+                    errors = check_unique(
+                        row, columns, seen
+                    )
+            if errors:
+                bad.writerow(
+                    [line, *row, &quot; | &quot;.join(errors)]
+                )
+                counts[&quot;errors&quot;] += 1
+            else:
+                ok.writerow(row)
+                counts[&quot;valid&quot;] += 1
+
+    print(
+        f&quot;{counts['valid']} valid rows -&gt; {valid_path}&quot;
+    )
+    print(
+        f&quot;{counts['errors']} error rows -&gt; {error_path}&quot;
+    )
+    return counts
+
+
+if __name__ == &quot;__main__&quot;:
+    validate(sys.argv[1], sys.argv[2])
+</code></pre>
+<h2 id="trying-it-out">Trying it out</h2>
+<p>Here's a small file with a few deliberate problems:</p>
+<pre><code class="language-text">customer_id;first_name;email;age;balance;is_active;created_at
+1;Anna;anna@example.com;34;1200.50;1;2026-01-05 09:15:00
+2;Björn;not-an-email;41;99.99;1;2026-01-06 10:00:00
+3;Chen;chen@example.com;-4;10.00;0;2026-01-07 11:30:00
+4;&quot;Dana; Jr.&quot;;;;5.5;1;2026-01-08 12:00:00
+5;Eli;eli@example.com;29;abc;1;2026-02-30 08:00:00
+1;Fay;fay@example.com;22;3.00;1;2026-01-09 13:45:00
+6;Gus;gus@example.com;50;7.00;yes;2026-01-10 14:00:00
+7;Hal;hal@example.com;31;1.00;1
+</code></pre>
+<pre><code class="language-text">$ python validate_csv.py contract.json customers.csv
+2 valid rows -&gt; customers.valid.csv
+6 error rows -&gt; customers.errors.csv
+</code></pre>
+<p><code>customers.errors.csv</code> explains every rejected row:</p>
+<pre><code class="language-text">line_number;customer_id;first_name;email;age;balance;is_active;created_at;errors
+3;2;Björn;not-an-email;41;99.99;1;2026-01-06 10:00:00;email: 'not-an-email' fails the pattern
+4;3;Chen;chen@example.com;-4;10.00;0;2026-01-07 11:30:00;age: -4 &lt; min 0
+6;5;Eli;eli@example.com;29;abc;1;2026-02-30 08:00:00;balance: 'abc' is not a decimal | created_at: '2026-02-30 08:00:00' does not match %Y-%m-%d %H:%M:%S
+7;1;Fay;fay@example.com;22;3.00;1;2026-01-09 13:45:00;customer_id: duplicate '1'
+8;6;Gus;gus@example.com;50;7.00;yes;2026-01-10 14:00:00;is_active: 'yes' is not a bit (0 or 1)
+9;7;Hal;hal@example.com;31;1.00;1;6 of 7 fields
+</code></pre>
+<p>A few things are worth pointing out:</p>
+<ul>
+<li>Row 4 (<code>"Dana; Jr."</code>) is <strong>valid</strong>. The text qualifier protects the <code>;</code> inside the name, and the empty <code>email</code> and <code>age</code> are allowed because those columns are nullable.</li>
+<li>Row 6 collects <strong>all</strong> of its problems (a bad decimal <em>and</em> an impossible date), so the source team can fix them in one go.</li>
+<li><code>2026-02-30</code> fails because it isn't a real date, not just because of its format.</li>
+<li>The short last row is caught before any column checks run.</li>
+</ul>
+<h2 id="taking-it-further">Taking it further</h2>
+<ul>
+<li><strong>Validate the contract itself.</strong> Write a JSON Schema for the contract, so a typo like <code>"tpye"</code> fails in CI instead of at load time.</li>
+<li><strong>Version contracts.</strong> Keep them in Git next to the pipeline code, and bump <code>version</code> whenever the source changes its layout.</li>
+<li><strong>Quarantine, don't delete.</strong> In an object-storage landing zone, write error files to a <code>quarantine/</code> prefix and alert on the error rate, not just on failures.</li>
+<li><strong>Watch the edges.</strong> SQL Server's <code>datetime2</code> allows 7 fractional digits, but Python's <code>%f</code> reads 6. Decide which precision you accept, and state it in <code>format</code>.</li>
+<li><strong>Stream large files.</strong> The validator processes one row at a time, so memory stays flat. Only the <code>unique</code> check keeps values in memory; for very large files, use a database or a Bloom filter instead.</li>
+</ul>
+<p>A contract like this turns "the file looked wrong" into a precise, reviewable list of problems. It also gives the source system's owners something concrete to agree to.</p>
+      </section>
+      <footer>
+        <p><small>Theme derived from <a href="https://github.com/orderedlist/minimal">minimal</a> by <a href="https://github.com/orderedlist">orderedlist</a> (CC BY-SA 3.0).</small></p>
+      </footer>
+    </div>
+    <script>
+      // Fade the resume's Download PDF link out before leaving the resume page.
+      (function () {
+        var dl = document.querySelector(".pdf-download");
+        if (!dl) return;
+        document.querySelectorAll(".nav-bar a").forEach(function (a) {
+          if (a.classList.contains("active")) return;
+          a.addEventListener("click", function (e) {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+            e.preventDefault();
+            dl.classList.add("leaving");
+            setTimeout(function () { window.location.href = a.href; }, 250);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
