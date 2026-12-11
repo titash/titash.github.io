@@ -168,12 +168,12 @@
         "Python",
         "MkDocs",
         "GitHub Actions",
-        "ReportLab"
+        "Playwright"
       ],
-      "description": "This site: the resume is a single JSON source rendered to web and PDF and deployed by CI.",
+      "description": "This site: the resume is a single JSON source rendered to a web page, which is printed to PDF and deployed by CI.",
       "url": "https://github.com/titash/titash.github.io",
       "highlights": [
-        "resume.json is the single source of truth; a Python generator renders the web page and the PDF",
+        "resume.json is the single source of truth; a Python generator renders the web page, and headless Chromium prints it to PDF",
         "GitHub Actions pipeline regenerates the resume and deploys to GitHub Pages on every push to main"
       ]
     },

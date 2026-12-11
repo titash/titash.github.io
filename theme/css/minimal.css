@@ -363,3 +363,4 @@ header a.pdf-download.leaving { opacity:0; transform:translateY(-4px); }
   header a.pdf-download { animation:none; transition:none; }
 }
 @media print { header a.pdf-download { display:none !important; } }
+header p.contact span.c { display:block; }
