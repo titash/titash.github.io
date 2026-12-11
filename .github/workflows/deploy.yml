@@ -1,18 +1,24 @@
 name: Deploy to GitHub Pages
 
+# Builds the site (including the resume PDF) and deploys it with GitHub's
+# Pages actions. Requires Settings → Pages → Source: "GitHub Actions".
 on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
-  contents: write  # needed for mkdocs gh-deploy
+  contents: read
+  pages: write
+  id-token: write
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -34,8 +40,23 @@ jobs:
       - name: Install Chromium for printing the resume PDF
         run: uv run playwright install --with-deps chromium
 
-      - name: Regenerate resume.md and resume.pdf from resume.json
-        run: uv run python scripts/generate_resume.py
+      # The MkDocs hooks regenerate resume.md from resume.json and print
+      # the /resume/ page to pdf/resume.pdf during the build.
+      - name: Build site
+        run: uv run mkdocs build --strict
 
-      - name: Deploy to gh-pages
-        run: uv run mkdocs gh-deploy --force
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
