@@ -1,6 +1,7 @@
 """MkDocs hook: regenerate resume.md and resume.pdf from resume.json on every build."""
 
 import importlib.util
+import json
 import os
 import shutil
 from pathlib import Path
@@ -51,11 +52,52 @@ def on_serve(server, config, builder, **kwargs):
     server.watch(str(RESUME_JSON), builder)
 
 
+def _print_resume_page(site_dir, dest):
+    """Print the built /resume/ page to PDF with headless Chromium.
+
+    Returns True on success. The page's print stylesheet turns the two-column
+    layout into a single ATS-friendly column, so the PDF matches the web page.
+    """
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return False
+    page_path = Path(site_dir) / "resume" / "index.html"
+    if not page_path.exists():
+        return False
+    exe = os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE") or None
+    data = json.loads(RESUME_JSON.read_text())["personal"]
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=exe)
+        page = browser.new_page()
+        page.goto(page_path.as_uri(), wait_until="networkidle")
+        page.emulate_media(media="print")
+        page.evaluate(
+            "t => { document.title = t; }", f"{data['name']} – Resume"
+        )
+        page.pdf(
+            path=str(dest), format="A4", print_background=True,
+            margin={"top": "12mm", "bottom": "12mm", "left": "14mm", "right": "14mm"},
+            outline=True, tagged=True,
+        )
+        browser.close()
+    return True
+
+
 def on_post_build(config, **kwargs):
-    """Copy the PDF into the built site directory."""
-    if not DOCS_PDF.exists():
-        return
+    """Put the resume PDF into the built site.
+
+    Prefer printing the rendered /resume/ page (identical look to the website);
+    fall back to the ReportLab PDF when Playwright/Chromium is not available.
+    """
     site_dir = config.get("site_dir", str(ROOT / "site"))
     dest = os.path.join(site_dir, "pdf", "resume.pdf")
     os.makedirs(os.path.dirname(dest), exist_ok=True)
-    shutil.copy2(str(DOCS_PDF), dest)
+    try:
+        if _print_resume_page(site_dir, dest):
+            print("[resume_hook] Printed resume.pdf from the /resume/ page")
+            return
+    except Exception as exc:  # keep the build working without a browser
+        print(f"[resume_hook] Could not print the resume page ({exc}); using the ReportLab PDF")
+    if DOCS_PDF.exists():
+        shutil.copy2(str(DOCS_PDF), dest)
