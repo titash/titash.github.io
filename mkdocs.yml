@@ -29,14 +29,12 @@ extra:
       page: resume/
     - small: Read
       strong: Blog
-      url: blog/hello-world/
-      page: blog/hello-world/
-    - small: Download
-      strong: PDF
-      icon: images/pdf-icon.svg
-      url: pdf/resume.pdf
-      download: true
-      only_on: resume/  # show the PDF button on the resume page only
+      url: blog/csv-json-contract/  # newest post
+      section: blog/
+  pdf_download:
+    url: pdf/resume.pdf
+    icon: images/pdf-icon.svg
+    only_on: resume/  # shown under the nav bar on the resume page only
 
 hooks:
   - hooks/resume_hook.py

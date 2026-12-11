@@ -24,19 +24,58 @@ The contract has two parts: how to *read* the file, and what each *column* must 
     "escape_char": null,
     "has_header": true,
     "line_terminator": "\n",
-    "null_values": ["", "NULL"],
+    "null_values": [
+      "",
+      "NULL"
+    ],
     "decimal_separator": ".",
     "skip_rows": 0
   },
   "columns": [
-    { "name": "customer_id", "type": "bigint",    "nullable": false, "unique": true },
-    { "name": "first_name",  "type": "nvarchar",  "length": 50, "nullable": false },
-    { "name": "email",       "type": "varchar",   "length": 254, "nullable": true,
-      "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" },
-    { "name": "age",         "type": "int",       "nullable": true, "min": 0, "max": 150 },
-    { "name": "balance",     "type": "decimal",   "precision": 12, "scale": 2, "nullable": false },
-    { "name": "is_active",   "type": "bit",       "nullable": false },
-    { "name": "created_at",  "type": "datetime2", "format": "%Y-%m-%d %H:%M:%S.%f", "nullable": false }
+    {
+      "name": "customer_id",
+      "type": "bigint",
+      "nullable": false,
+      "unique": true
+    },
+    {
+      "name": "first_name",
+      "type": "nvarchar",
+      "length": 50,
+      "nullable": false
+    },
+    {
+      "name": "email",
+      "type": "varchar",
+      "length": 254,
+      "nullable": true,
+      "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+    },
+    {
+      "name": "age",
+      "type": "int",
+      "nullable": true,
+      "min": 0,
+      "max": 150
+    },
+    {
+      "name": "balance",
+      "type": "decimal",
+      "precision": 12,
+      "scale": 2,
+      "nullable": false
+    },
+    {
+      "name": "is_active",
+      "type": "bit",
+      "nullable": false
+    },
+    {
+      "name": "created_at",
+      "type": "datetime2",
+      "format": "%Y-%m-%d %H:%M:%S.%f",
+      "nullable": false
+    }
   ]
 }
 ```

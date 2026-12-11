@@ -344,3 +344,22 @@ header ul.nav-bar a.active strong { color:#39c; }
 section p.post-meta { margin:-12px 0 20px; font-size:13px; color:#999; }
 section p.post-meta a.permalink { color:#999; }
 section p.post-meta a.permalink:hover { color:#39c; }
+
+/* Download PDF link under the nav bar, resume page only */
+@keyframes pdf-fade-in { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+header a.pdf-download {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin:-8px 0 20px;
+  font-size:13px;
+  color:#39c;
+  animation:pdf-fade-in .4s ease-out both;
+  transition:opacity .25s ease-in, transform .25s ease-in;
+}
+header a.pdf-download:hover { color:#069; }
+header a.pdf-download.leaving { opacity:0; transform:translateY(-4px); }
+@media (prefers-reduced-motion: reduce) {
+  header a.pdf-download { animation:none; transition:none; }
+}
+@media print { header a.pdf-download { display:none !important; } }
