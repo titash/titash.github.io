@@ -388,3 +388,12 @@ header a.pdf-download.leaving { opacity:0; transform:translateY(-4px); }
 }
 @media print { header a.pdf-download { display:none !important; } }
 header p.contact span.c { display:block; }
+
+/* Code blocks wrap long lines instead of scrolling sideways. */
+pre {
+  overflow-x: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+pre code { white-space: inherit; }
