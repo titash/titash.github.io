@@ -68,11 +68,7 @@ bash scripts/serve.sh
 
 ## Deploying to GitHub Pages
 
-```bash
-uv run mkdocs gh-deploy
-```
-
-This builds the site and pushes it to the `gh-pages` branch. Set your repo's GitHub Pages source to the `gh-pages` branch in **Settings → Pages**.
+Every push to `main` runs `.github/workflows/deploy.yml`. It builds the site, including the resume PDF printed from the `/resume/` page, and deploys it with `actions/upload-pages-artifact` and `actions/deploy-pages`. Settings → Pages → Source must be set to **GitHub Actions**.
 
 ## Project Structure
 

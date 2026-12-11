@@ -249,7 +249,7 @@ def generate_pdf(data):
 def generate_markdown(data):
     p = data["personal"]
     L = [
-        f"# About {p['name'].split()[0]}",
+        "# Resume",
         "",
         data["summary"],
         "",
