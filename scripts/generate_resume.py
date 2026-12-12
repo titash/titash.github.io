@@ -261,9 +261,11 @@ def generate_markdown(data):
     L += ["", "## Work Experience", ""]
     for job in data["experience"]:
         L += [
-            f"### {job['role']}, {job['company']} <span class=\"resume-dates\">{date_range(job)}</span>",
+            f"### {job['company']} <span class=\"resume-loc\">{job['location']}</span>",
             "",
-            f"*{job['location']} · {job['description']}*",
+            f"<p class=\"resume-role\">{job['role']} <span class=\"resume-dates\">{date_range(job)}</span></p>",
+            "",
+            f"*{job['description']}*",
             "",
         ]
         L += [f"- {h}" for h in job["highlights"]]
@@ -278,9 +280,9 @@ def generate_markdown(data):
     L += ["## Education", ""]
     for edu in data["education"]:
         L += [
-            f"### {edu['degree']} in {edu['field']} <span class=\"resume-dates\">{edu['year'].replace('-', ' – ')}</span>",
+            f"### {edu['institution']} <span class=\"resume-loc\">{edu['location']}</span>",
             "",
-            f"*{edu['institution']}, {edu['location']}*",
+            f"<p class=\"resume-role\">{edu['degree']} in {edu['field']} <span class=\"resume-dates\">{edu['year'].replace('-', ' – ')}</span></p>",
             "",
         ]
     if data.get("certifications"):

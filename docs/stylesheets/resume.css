@@ -1,32 +1,58 @@
 /* Resume page details on top of the minimal theme. */
-.resume-dates { float:right; font-size:13px; font-weight:400; color:#727272; margin-left:12px; }
+.resume-dates, .resume-loc { float:right; font-size:13px; font-weight:400; color:#727272; margin-left:12px; }
 section h2 { font-size:20px; margin:28px 0 12px; padding-bottom:6px; border-bottom:1px solid #e5e5e5; }
 section h3 { font-size:15px; color:#222; margin:18px 0 4px; }
 section h3 + p { font-size:13px; color:#727272; margin-bottom:8px; }
 section li { margin-bottom:4px; }
 
-/* ── Print / PDF: one column that mirrors the resume page ── */
+p.resume-role { font-size:14px; color:#222; margin:0 0 4px; }
+section h3 + p.resume-role { color:#222; font-size:14px; margin-bottom:4px; }
+p.resume-role + p { font-size:13px; color:#727272; margin-bottom:8px; }
+
+/* ── Print / PDF: one column, styled after a classic centred resume ──
+   Volkhov (headings) and PT Sans (text), both SIL OFL, live in docs/fonts. */
+@font-face { font-family:"Volkhov"; font-weight:400; src:url("../fonts/volkhov-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family:"Volkhov"; font-weight:700; src:url("../fonts/volkhov-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family:"PT Sans"; font-weight:400; src:url("../fonts/pt-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family:"PT Sans"; font-weight:700; src:url("../fonts/pt-sans-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family:"PT Sans"; font-weight:400; font-style:italic; src:url("../fonts/pt-sans-latin-400-italic.woff2") format("woff2"); }
 @page { size:A4; }
 @media print {
-  body { padding:0; font-size:9.5pt; line-height:1.42; color:#595959; }
-  header h1 a { color:#222 !important; }
+  body { padding:0; font-family:"PT Sans", "Noto Sans", sans-serif; font-size:9.5pt; line-height:1.38; color:#222; }
   .wrapper { width:auto; }
   header, section, footer { float:none; position:static; width:auto; padding:0; }
-  header { margin:0 0 10pt; }
-  header h1 { font-size:22pt; margin:0 0 2pt; white-space:normal; }
-  header p.tagline { font-size:11.5pt; color:#727272; margin:0 0 4pt; white-space:normal; }
-  header p.contact { font-size:9.5pt; margin:0; line-height:1.4; }
+  header nav, footer, .pdf-download { display:none !important; }
+
+  /* Centred header: NAME / title / contact • contact */
+  header { margin:0 0 6pt; text-align:center; }
+  header h1 { font-family:"Volkhov", serif; font-weight:700; font-size:20pt; letter-spacing:.5pt;
+              text-transform:uppercase; margin:0; white-space:normal; line-height:1.2; }
+  header h1 a { color:#000 !important; text-decoration:none; }
+  header p.tagline { font-size:12.5pt; color:#727272; margin:0 0 2pt; white-space:normal; }
+  header p.contact { font-size:9pt; color:#222; margin:0; line-height:1.4; }
   header p.contact span.c { display:inline; }
-  header p.contact span.c + span.c::before { content:"  ·  "; color:#999; }
-  header nav, footer { display:none !important; }
+  header p.contact span.c + span.c::before { content:"\2022"; margin:0 7pt; color:#222; }
+
   section { border:0; margin:0; padding:0; }
   section > h1:first-child { display:none; }
-  section h2 { font-size:12.5pt; margin:11pt 0 5pt; padding-bottom:2pt; break-after:avoid; }
-  section h3 { font-size:10pt; margin:7pt 0 1pt; break-after:avoid; }
-  section h3 + p { font-size:8.5pt; margin-bottom:2pt; break-after:avoid; }
-  section p, section ul { margin-bottom:4pt; }
-  section ul { padding-left:14pt; }
-  section li { margin-bottom:1pt; break-inside:avoid; }
-  .resume-dates { font-size:9pt; }
-  a { color:#39c !important; }
+
+  /* Section titles: centred serif with a full-width dark rule */
+  section h2 { font-family:"Volkhov", serif; font-weight:700; font-size:12.5pt; color:#000; text-align:center;
+               margin:11pt 0 5pt; padding-bottom:3pt; border-bottom:1px solid #222; break-after:avoid; }
+
+  /* Company / school (grey, larger) with location on the right */
+  section h3 { font-weight:400; font-size:11.5pt; color:#727272; margin:8pt 0 0; line-height:1.3; break-after:avoid; }
+  section h3 a { color:#727272 !important; }
+  section h3 .resume-loc { font-size:9.5pt; color:#222; margin-top:1.5pt; }
+  /* Role / degree with dates on the right */
+  section h3 + p.resume-role, p.resume-role { font-size:9.5pt; color:#222; margin:1pt 0 1pt; break-after:avoid; }
+  .resume-dates { font-size:9.5pt; color:#222; }
+  p.resume-role + p, section h3 + p { font-size:9pt; color:#727272; margin-bottom:2pt; break-after:avoid; }
+
+  section p, section ul { margin-bottom:3pt; }
+  section ul { padding-left:12pt; }
+  section li { margin-bottom:.5pt; break-inside:avoid; }
+  section li::marker { font-size:6.5pt; }
+  strong, b { font-weight:700; color:#222; }
+  a { color:#222 !important; text-decoration:underline; }
 }
