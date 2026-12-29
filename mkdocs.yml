@@ -11,6 +11,7 @@ nav:
     - blog/index.md
     - blog/csv-json-contract.md
     - blog/hello-world.md
+  - Archive: archive.md
 
 theme:
   name: null
@@ -32,6 +33,10 @@ extra:
       strong: Blog
       url: blog/  # lists all posts, newest first
       section: blog/
+    - small: Browse
+      strong: Archive
+      url: archive/  # every post in one flat list, newest first
+      page: archive/
   pdf_download:
     url: pdf/resume.pdf
     icon: images/pdf-icon.svg
