@@ -1,7 +1,8 @@
 """MkDocs hook for the blog.
 
 - Adds a timestamp and a permalink under the title of every blog post.
-- Fills docs/blog/index.md with a list of all posts, newest first.
+- Fills docs/blog/index.md and docs/archive.md with a list of all posts,
+  newest first.
 
 Set the time in a post's front matter, e.g. ``date: 2026-03-28 14:30:00+01:00``
 (the UTC offset is optional).
@@ -15,6 +16,7 @@ from html import escape
 import yaml
 
 INDEX = "blog/index.md"
+ARCHIVE = "archive.md"
 
 
 def _when(value):
@@ -46,30 +48,56 @@ def _front_matter(path):
     return (yaml.safe_load(m.group(1)) or {}) if m else {}
 
 
-def on_page_markdown(markdown, page, config, files):
-    """Replace the {{ posts }} marker in the blog index with every post."""
-    if page.file.src_uri != INDEX:
-        return markdown
+def _posts(files):
+    """Return (date, title, file) for every blog post, newest first."""
     posts = []
     for f in files.documentation_pages():
         if f.src_uri.startswith("blog/") and f.src_uri != INDEX:
             meta = _front_matter(f.abs_src_path)
             title = meta.get("title") or f.name.replace("-", " ").title()
-            posts.append((_sort_key(meta.get("date")), meta.get("date"), title, f))
-    posts.sort(key=lambda p: p[0], reverse=True)
+            posts.append((meta.get("date"), str(title), f))
+    posts.sort(key=lambda p: _sort_key(p[0]), reverse=True)
+    return posts
+
+
+def _blog_list(posts):
+    """Blog index: title on the left, date and time on the right."""
     items = []
-    for _, when, title, f in posts:
+    for when, title, f in posts:
         href = f.url[len("blog/"):]  # relative to /blog/
         date_html = ""
         if when:
             iso, label = _when(when)
             date_html = f'<time datetime="{escape(iso)}">{escape(label)}</time>'
         items.append(
-            f'<li><a href="{escape(href)}">{escape(str(title))}</a>'
+            f'<li><a href="{escape(href)}">{escape(title)}</a>'
             f' <span class="post-date">{date_html}</span></li>'
         )
-    html = '<ul class="post-list">\n' + "\n".join(items) + "\n</ul>"
-    return markdown.replace("{{ posts }}", html if items else "No posts yet.")
+    return '<ul class="post-list">\n' + "\n".join(items) + "\n</ul>"
+
+
+def _archive_list(posts):
+    """Archive: one flat list, the date on its own line above each title."""
+    items = []
+    for when, title, f in posts:
+        date_html = ""
+        if when:
+            iso, label = _when(when)
+            if isinstance(when, datetime):
+                label = _when(when.date())[1]  # the day is enough here
+            date_html = f'<time datetime="{escape(iso)}">{escape(label)}</time>'
+        # f.url is relative to the site root; the archive is one level down.
+        items.append(f'<li>{date_html}<a href="../{escape(f.url)}">{escape(title)}</a></li>')
+    return '<ul class="archive-list">\n' + "\n".join(items) + "\n</ul>"
+
+
+def on_page_markdown(markdown, page, config, files):
+    """Replace the {{ posts }} marker in the blog index and the archive."""
+    render = {INDEX: _blog_list, ARCHIVE: _archive_list}.get(page.file.src_uri)
+    if render is None:
+        return markdown
+    posts = _posts(files)
+    return markdown.replace("{{ posts }}", render(posts) if posts else "No posts yet.")
 
 
 def on_page_content(html, page, config, files):
